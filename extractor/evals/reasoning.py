@@ -31,7 +31,9 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Callable
 
-from app.extractors.azure_openai import DEFAULT_DEPLOYMENT, AzureOpenAIExtractor, normalize_base_url
+from app.extractors.azure_openai import AzureOpenAIExtractor, normalize_base_url
+
+REASONING_DEPLOYMENT = "gpt-6-luna"
 from app.pdf import clean, extract_text
 
 HERE = Path(__file__).parent
@@ -159,7 +161,7 @@ def run_once(client: Any, deployment: str, case: Case, effort: str, round_no: in
     run = Run(case.name, effort, round_no)
     actual: dict[str, Any] = {}
     try:
-        result = AzureOpenAIExtractor(MeasuringClient(responses), deployment).extract(case.text)
+        result = AzureOpenAIExtractor(MeasuringClient(responses), deployment, effort).extract(case.text)
         actual = result.fields.model_dump()
     except Exception as exc:
         # Type and HTTP status only: the message may echo resume content.
@@ -268,7 +270,8 @@ def main() -> None:
     endpoint, api_key = os.getenv("AZURE_OPENAI_ENDPOINT"), os.getenv("AZURE_OPENAI_API_KEY")
     if not endpoint or not api_key:
         parser.error("set AZURE_OPENAI_ENDPOINT and AZURE_OPENAI_API_KEY")
-    deployment = os.getenv("AZURE_OPENAI_DEPLOYMENT", DEFAULT_DEPLOYMENT)
+    # Needs a reasoning model: the extractor's default (gpt-4.1) rejects reasoning.effort.
+    deployment = os.getenv("AZURE_OPENAI_DEPLOYMENT", REASONING_DEPLOYMENT)
     efforts = [e.strip() for e in args.efforts.split(",") if e.strip()]
     cases = load_cases(args.cases)
     if not cases or not efforts or args.runs < 1:
