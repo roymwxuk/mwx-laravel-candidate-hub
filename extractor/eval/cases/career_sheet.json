@@ -1,0 +1,27 @@
+{
+  "pdf": "tests/fixtures/career_sheet.pdf",
+  "description": "表形式のキャリアシート（架空）。ラベルと値が離れていて、職歴が横に並ぶ",
+  "fields": {
+    "name": "山田 花子",
+    "name_kana": "サンプル ハナコ",
+    "email": "hanako.yamada@example.com",
+    "phone": "090-0000-0000",
+    "address": "東京都サンプル区見本町2-4-8 サンプルハイツ205",
+    "birth_date": "1992-03-14",
+    "gender": "female",
+    "education_level": "bachelor",
+    "school_name": "見本工科大学",
+    "major": ["情報学部 情報システム学科", "情報システム学科"],
+    "graduated_on": "2014-03",
+    "expected_salary": null,
+    "desired_location": null
+  },
+  "skills": ["基本情報技術者", "クラウド基盤認定", "普通自動車第一種運転免許"],
+  "languages": ["英語"],
+  "work_histories": [
+    {"company": "株式会社サンプルリンク", "title": "アプリケーションエンジニア", "started_on": "2022-07", "ended_on": "2026-09"},
+    {"company": "株式会社見本クラウド", "title": "クラウドエンジニア", "started_on": "2018-04", "ended_on": "2022-06"},
+    {"company": "株式会社テスト工房", "title": "システムエンジニア", "started_on": "2014-04", "ended_on": "2018-03"}
+  ],
+  "notes": "expected_salary は null が正解（記載は現在の年収620万円で、希望年収ではない）。name_kana は記載どおり（氏名と一致しないのは見本PDFの仕様）。"
+}
