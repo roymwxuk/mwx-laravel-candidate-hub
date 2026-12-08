@@ -1,4 +1,4 @@
-"""LLM extractor using an Azure OpenAI / Foundry deployment (e.g. gpt-6-luna).
+"""LLM extractor using an Azure OpenAI / Foundry deployment (default gpt-4.1).
 
 Uses the Responses API with a strict JSON-schema output format, so the reply is
 JSON shaped like our contract. Pydantic validates it again and the Laravel side
@@ -21,10 +21,13 @@ from pydantic import ValidationError
 from app.extractors.common import SYSTEM_PROMPT, ExtractionError, truncate
 from app.schemas import ExtractionResponse, ResumeFields
 
-DEFAULT_DEPLOYMENT = "gpt-6-luna"
+# Chosen by benchmark: docs/adr/0001-extractor-model-gpt-4.1.md
+DEFAULT_DEPLOYMENT = "gpt-4.1"
 MAX_OUTPUT_TOKENS = 4096
-# The model's own default is medium, which is slower. Compare settings with evals/reasoning.py.
-REASONING_EFFORT = "low"
+# Only reasoning models take `reasoning.effort`; gpt-4.1 rejects it with a 400. For a
+# reasoning deployment set AZURE_OPENAI_REASONING_EFFORT (gpt-6-luna: low; its own default,
+# medium, is slower). Compare settings with evals/reasoning.py.
+REASONING_EFFORTS = {"none", "minimal", "low", "medium", "high"}
 
 
 def strict_schema(schema: dict[str, Any]) -> dict[str, Any]:
@@ -67,9 +70,14 @@ def normalize_base_url(endpoint: str) -> str:
 
 
 class AzureOpenAIExtractor:
-    def __init__(self, client: OpenAI, deployment: str) -> None:
+    def __init__(self, client: OpenAI, deployment: str, reasoning_effort: str | None = None) -> None:
+        if reasoning_effort is not None and reasoning_effort not in REASONING_EFFORTS:
+            raise RuntimeError(
+                f"AZURE_OPENAI_REASONING_EFFORT must be one of {sorted(REASONING_EFFORTS)}, got {reasoning_effort!r}"
+            )
         self.client = client
         self.deployment = deployment
+        self.reasoning_effort = reasoning_effort
         self.name = f"azure-openai:{deployment}"
 
     @classmethod
@@ -81,17 +89,22 @@ class AzureOpenAIExtractor:
                 "EXTRACTOR_PROVIDER=azure_openai requires AZURE_OPENAI_ENDPOINT and AZURE_OPENAI_API_KEY"
             )
         client = OpenAI(api_key=api_key, base_url=normalize_base_url(endpoint))
-        return cls(client, os.getenv("AZURE_OPENAI_DEPLOYMENT", DEFAULT_DEPLOYMENT))
+        return cls(
+            client,
+            os.getenv("AZURE_OPENAI_DEPLOYMENT", DEFAULT_DEPLOYMENT),
+            os.getenv("AZURE_OPENAI_REASONING_EFFORT") or None,
+        )
 
     def extract(self, text: str) -> ExtractionResponse:
         text, warnings = truncate(text)
 
+        reasoning = {"reasoning": {"effort": self.reasoning_effort}} if self.reasoning_effort else {}
         response = self.client.responses.create(
             model=self.deployment,
             instructions=SYSTEM_PROMPT,
             input=f"<resume>\n{text}\n</resume>",
             max_output_tokens=MAX_OUTPUT_TOKENS,
-            reasoning={"effort": REASONING_EFFORT},
+            **reasoning,
             text={
                 "format": {
                     "type": "json_schema",
@@ -124,7 +137,7 @@ class AzureOpenAIExtractor:
 
         return ExtractionResponse(
             extractor=self.name,
-            reasoning_effort=REASONING_EFFORT,
+            reasoning_effort=self.reasoning_effort,
             fields=fields,
             warnings=warnings + [w for w in model_warnings if isinstance(w, str)],
         )

@@ -55,7 +55,8 @@ flowchart LR
 - **Laravel**: the core of the domain. Owns candidates, selection stages, permissions, the audit log, and the human review flow.
 - **Extractor (`./extractor`)**: a stateless microservice that only does PDF → structured JSON. It stores neither files nor results.
   - `EXTRACTOR_PROVIDER=mock`: rule-based extraction (no API key; for demos and tests, and as a baseline to compare LLMs against)
-  - `EXTRACTOR_PROVIDER=azure_openai`: Azure OpenAI Structured Outputs (JSON schema enforced) returns schema-conformant JSON
+  - `EXTRACTOR_PROVIDER=azure_openai`: Azure OpenAI Structured Outputs (JSON schema enforced) returns schema-conformant JSON (default gpt-4.1)
+  - `EXTRACTOR_PROVIDER=claude`: Claude on Microsoft Foundry (default claude-haiku-5-5). Optional, for comparison; needs `requirements-claude.txt`
 - Laravel depends only on the `ResumeExtractor` interface, so swapping the extraction engine does not touch domain code.
 
 ## Data model
@@ -124,6 +125,8 @@ erDiagram
    Most Japanese resumes are forms and tables, and in many exported PDFs the printed labels (氏名, 性別, 会社名 …) and the typed values are separate layers. Reading in stream order puts every label first and every value at the end, so the LLM can no longer tell which value belongs to which label. `extractor/app/pdf.py` uses pdfplumber to rebuild lines from character coordinates instead, so each value stays on (or just below) the line of its label and each table row keeps its cells in column order.
    - `layout=True` is not used: it also widens spaces inside values (架空 太郎 → 架空    太郎).
    - NFKC normalization folds lookalike characters that some fonts emit (⽣年⽉⽇ → 生年月日, full-width digits).
+10. **The extraction model is chosen by benchmark**
+   Two fictional resumes with hand-written answers (`extractor/eval/cases`) score each engine field by field and time it (`extractor/scripts/eval_extractors.py`). **gpt-4.1** is the default: the same accuracy as gpt-6-luna at about a third of the time. Claude Haiku 5.5 was also compared; it missed one end date on the table-form career sheet. Details in [ADR 0001](docs/adr/0001-extractor-model-gpt-4.1.md). With only two samples, the numbers are indicative.
 
 ## Setup
 
@@ -148,17 +151,31 @@ pip install -r requirements-dev.txt
 EXTRACTOR_TOKEN=local-dev-token uvicorn app.main:app --port 8001
 ```
 
-To extract with an Azure OpenAI (Foundry) deployment (e.g. gpt-6-luna):
+To extract with an Azure OpenAI (Foundry) deployment (default gpt-4.1):
 
 ```bash
 EXTRACTOR_PROVIDER=azure_openai \
 AZURE_OPENAI_ENDPOINT=https://<resource>.cognitiveservices.azure.com/ \
 AZURE_OPENAI_API_KEY=... \
-AZURE_OPENAI_DEPLOYMENT=gpt-6-luna \
+AZURE_OPENAI_DEPLOYMENT=gpt-4.1 \
 uvicorn app.main:app --port 8001
 ```
 
 Use the Foundry **resource** URL as the endpoint, not the **project** URL (there is a known issue where gpt-6-luna returns 500 through the project endpoint).
+To go back to a reasoning model such as gpt-6-luna, set `AZURE_OPENAI_DEPLOYMENT=gpt-6-luna AZURE_OPENAI_REASONING_EFFORT=low` (gpt-4.1 rejects `reasoning.effort`, so it is only sent when set).
+
+To compare with Claude (a deployment on Foundry):
+
+```bash
+pip install -r requirements-claude.txt
+EXTRACTOR_PROVIDER=claude \
+ANTHROPIC_FOUNDRY_RESOURCE=<resource> \
+ANTHROPIC_FOUNDRY_API_KEY=... \
+CLAUDE_DEPLOYMENT=claude-haiku-5-5 \
+uvicorn app.main:app --port 8001
+```
+
+Accuracy benchmark (makes billed API calls): `python scripts/eval_extractors.py --providers mock azure_openai:gpt-4.1 claude:claude-haiku-5-5@low --runs 3`
 
 ### Demo account (password is `password`)
 

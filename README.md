@@ -53,7 +53,8 @@ flowchart LR
 - **Laravel**：ドメインの中心。候補者・選考ステージ・権限・監査ログ・人による確認フローを担当。
 - **Extractor（`./extractor`）**：PDF → 構造化JSONだけを行うステートレスなマイクロサービス。ファイルや結果は保存しない。
   - `EXTRACTOR_PROVIDER=mock`：ルールベース抽出（APIキー不要。デモ・テスト用、LLMの比較用ベースライン）
-  - `EXTRACTOR_PROVIDER=azure_openai`：Azure OpenAIのStructured Outputs（JSONスキーマ強制）でスキーマに沿ったJSONを出力
+  - `EXTRACTOR_PROVIDER=azure_openai`：Azure OpenAIのStructured Outputs（JSONスキーマ強制）でスキーマに沿ったJSONを出力（デフォルトは gpt-4.1）
+  - `EXTRACTOR_PROVIDER=claude`：Microsoft Foundry上のClaude（デフォルトは claude-haiku-5-5）。任意の比較用で、`requirements-claude.txt` のインストールが必要
 - Laravel側は `ResumeExtractor` インターフェースにのみ依存しているため、抽出エンジンの差し替えはドメインコードに影響しません。
 
 ## データモデル
@@ -122,6 +123,8 @@ erDiagram
    日本の履歴書・職務経歴書の多くは表や書式で、出力されたPDFでは印字されたラベル（氏名・性別・会社名など）と入力された値が別レイヤーになっていることがあります。ストリーム順に読むとラベルがすべて先、値がすべて後ろに並び、LLMがどの値がどのラベルのものか判断できません。そこで `extractor/app/pdf.py` ではpdfplumberで文字の座標から行を組み立て、値をラベルと同じ行（または直下）に、表の各行をセルの列順に保ちます。
    - `layout=True` は値の中の空白まで広げてしまう（架空 太郎 → 架空    太郎）ため使っていません。
    - NFKC正規化で、一部のフォントが出力する似た別の文字（⽣年⽉⽇ → 生年月日、全角数字など）を揃えます。
+10. **抽出モデルはベンチマークで選ぶ**
+   架空の履歴書2件と手で作った正解データ（`extractor/eval/cases`）で、項目ごとの正解率と処理時間を比べています（`extractor/scripts/eval_extractors.py`）。結果、gpt-6-luna と同じ正解率で処理時間が約1/3の **gpt-4.1** をデフォルトにしました。Claude Haiku 5.5 も比較しましたが、表形式の職務経歴書で退社年月を1件取りこぼしました。詳細は [ADR 0001](docs/adr/0001-extractor-model-gpt-4.1.md)。サンプルが2件のみのため、数字は参考値です。
 
 ## セットアップ
 
@@ -146,17 +149,31 @@ pip install -r requirements-dev.txt
 EXTRACTOR_TOKEN=local-dev-token uvicorn app.main:app --port 8001
 ```
 
-Azure OpenAI（Foundry）のデプロイ（例: gpt-6-luna）で抽出する場合：
+Azure OpenAI（Foundry）のデプロイ（デフォルト: gpt-4.1）で抽出する場合：
 
 ```bash
 EXTRACTOR_PROVIDER=azure_openai \
 AZURE_OPENAI_ENDPOINT=https://<resource>.cognitiveservices.azure.com/ \
 AZURE_OPENAI_API_KEY=... \
-AZURE_OPENAI_DEPLOYMENT=gpt-6-luna \
+AZURE_OPENAI_DEPLOYMENT=gpt-4.1 \
 uvicorn app.main:app --port 8001
 ```
 
 エンドポイントはFoundryの**プロジェクト**ではなく**リソース**のURLを指定してください（プロジェクト経由ではgpt-6-lunaが500を返す既知の問題があります）。
+gpt-6-luna などの推論モデルに戻す場合は `AZURE_OPENAI_DEPLOYMENT=gpt-6-luna AZURE_OPENAI_REASONING_EFFORT=low` を指定します（gpt-4.1 は `reasoning.effort` を受け付けないため、未指定なら送りません）。
+
+Claude（Foundry上のデプロイ）で比較する場合：
+
+```bash
+pip install -r requirements-claude.txt
+EXTRACTOR_PROVIDER=claude \
+ANTHROPIC_FOUNDRY_RESOURCE=<resource> \
+ANTHROPIC_FOUNDRY_API_KEY=... \
+CLAUDE_DEPLOYMENT=claude-haiku-5-5 \
+uvicorn app.main:app --port 8001
+```
+
+抽出精度の比較（APIを呼ぶため課金されます）：`python scripts/eval_extractors.py --providers mock azure_openai:gpt-4.1 claude:claude-haiku-5-5@low --runs 3`
 
 ### デモアカウント（パスワード: `password`）
 

@@ -1,0 +1,3 @@
+# Optional: only for EXTRACTOR_PROVIDER=claude (Claude on Microsoft Foundry).
+-r requirements.txt
+anthropic>=2.11,<3
