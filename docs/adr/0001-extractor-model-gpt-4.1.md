@@ -26,6 +26,34 @@ python scripts/eval_extractors.py --providers mock azure_openai:gpt-6-luna azure
 
 ## 結果
 
+### 結果のまとめ
+
+各エンジンの最新の結果（プロンプト変更後、2件 × 3回の平均）。詳細は下の各回を参照。
+
+```mermaid
+xychart-beta
+    title "正解率（%）"
+    x-axis ["gpt-4.1", "gpt-6-luna", "Haiku 5.5 medium", "Haiku 5.5 low", "ルールベース"]
+    y-axis "正解率（%）" 0 --> 100
+    bar [100, 100, 99, 98, 55]
+```
+
+```mermaid
+xychart-beta
+    title "1件あたりの処理時間（秒）"
+    x-axis ["gpt-4.1", "gpt-6-luna", "Haiku 5.5 medium", "Haiku 5.5 low", "ルールベース"]
+    y-axis "秒" 0 --> 12
+    bar [3.4, 11.0, 7.9, 3.7, 0.0]
+```
+
+| 抽出エンジン | 正解率 | 処理時間 |
+| --- | --- | --- |
+| **gpt-4.1**（採用） | 100% | 3.4秒 |
+| gpt-6-luna | 100% | 11.0秒 |
+| Claude Haiku 5.5（effort: medium） | 99% | 7.9秒 |
+| Claude Haiku 5.5（effort: low） | 98% | 3.7秒 |
+| ルールベース（mock） | 55% | 0.0秒 |
+
 ### 1回目（プロンプト変更前）
 
 | 抽出エンジン | 全体 | シンプル | 表形式 | 平均時間 |
