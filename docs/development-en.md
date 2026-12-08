@@ -40,7 +40,7 @@ Set the reasoning depth with `CLAUDE_EFFORT` (default `low`).
 
 ### Accuracy benchmark
 
-Makes billed API calls. Run it when changing the model or the prompt. Results and the decision are in [ADR 0001](adr/0001-extractor-model-gpt-4.1.md) (Japanese).
+Makes billed API calls. Run it when changing the model or the prompt. Charts and the decision are in [ADR 0001](adr/0001-extractor-model-gpt-4.1.md#結果のまとめ) (Japanese).
 
 ```bash
 cd extractor

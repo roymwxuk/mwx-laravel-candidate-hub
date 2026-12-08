@@ -58,7 +58,7 @@ flowchart LR
 
 - [設計](docs/design.md)：データモデルと設計上の判断（検証の3層、リトライ方針、個人情報、非同期処理など）
 - [開発・運用](docs/development.md)：抽出エンジンの設定、ベンチマーク、テスト、コンテナイメージ（ECR）
-- [ADR 0001](docs/adr/0001-extractor-model-gpt-4.1.md)：抽出モデルを gpt-4.1 にした理由（ベンチマーク結果）
+- [ADR 0001](docs/adr/0001-extractor-model-gpt-4.1.md)：抽出モデルを gpt-4.1 にした理由（[ベンチマーク結果のグラフ](docs/adr/0001-extractor-model-gpt-4.1.md#結果のまとめ)）
 
 ## セットアップ
 

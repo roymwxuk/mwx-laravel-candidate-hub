@@ -60,7 +60,7 @@ flowchart LR
 
 - [Design](docs/design-en.md): data model and design decisions (three layers of validation, retry policy, personal data, async processing and more)
 - [Development and operations](docs/development-en.md): extraction engine settings, benchmark, tests, container images (ECR)
-- [ADR 0001](docs/adr/0001-extractor-model-gpt-4.1.md) (Japanese): why the extractor uses gpt-4.1 (benchmark results)
+- [ADR 0001](docs/adr/0001-extractor-model-gpt-4.1.md) (Japanese): why the extractor uses gpt-4.1 ([benchmark charts](docs/adr/0001-extractor-model-gpt-4.1.md#結果のまとめ))
 
 ## Setup
 

@@ -40,7 +40,7 @@ uvicorn app.main:app --port 8001
 
 ### 抽出精度のベンチマーク
 
-APIを呼ぶため課金されます。モデルやプロンプトを変えたときに実行します。結果と判断は [ADR 0001](adr/0001-extractor-model-gpt-4.1.md) を参照。
+APIを呼ぶため課金されます。モデルやプロンプトを変えたときに実行します。結果のグラフと判断は [ADR 0001](adr/0001-extractor-model-gpt-4.1.md#結果のまとめ) を参照。
 
 ```bash
 cd extractor
