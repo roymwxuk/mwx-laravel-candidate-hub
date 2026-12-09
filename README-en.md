@@ -53,14 +53,14 @@ flowchart LR
 ```
 
 - **Laravel**: the core of the domain. Owns candidates, selection stages, permissions, the audit log, and the human review flow.
-- **Extractor (`./extractor`)**: a stateless microservice that only does PDF → structured JSON. It stores neither files nor results. The engine (rule-based / Azure OpenAI gpt-4.1 / Claude) is picked with `EXTRACTOR_PROVIDER`.
+- **Extractor (`./extractor`)**: a stateless microservice that only does PDF → structured JSON. It stores neither files nor results. The engine (rule-based / Azure OpenAI gpt-6-luna / Claude) is picked with `EXTRACTOR_PROVIDER`.
 - Laravel depends only on the `ResumeExtractor` interface, so swapping the extraction engine does not touch domain code.
 
 ## Documentation
 
 - [Design](docs/design-en.md): data model and design decisions (three layers of validation, retry policy, personal data, async processing and more)
 - [Development and operations](docs/development-en.md): extraction engine settings, benchmark, tests, container images (ECR)
-- [ADR 0001](docs/adr/0001-extractor-model-gpt-4.1.md) (Japanese): why the extractor uses gpt-4.1 ([benchmark charts](docs/adr/0001-extractor-model-gpt-4.1.md#結果のまとめ))
+- [ADR 0001](docs/adr/0001-extractor-model-gpt-4.1.md) (Japanese): the extractor model benchmark (gpt-6-luna / gpt-4.1 / Claude Haiku; the default is now gpt-6-luna) ([benchmark charts](docs/adr/0001-extractor-model-gpt-4.1.md#結果のまとめ))
 
 ## Setup
 

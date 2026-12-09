@@ -57,7 +57,7 @@ def test_parses_structured_output_into_the_contract():
     assert result.warnings == ["ふりがなが記載されていません"]
     call = responses.calls[0]
     assert call["model"] == "test-deployment"
-    assert "reasoning" not in call  # gpt-4.1 (the default) rejects reasoning.effort with a 400
+    assert "reasoning" not in call  # not sent unless set (gpt-4.1 rejects it with a 400)
     assert call["text"]["format"]["type"] == "json_schema"
     assert call["text"]["format"]["strict"] is True
 
@@ -161,11 +161,24 @@ def test_provider_switch_builds_the_azure_extractor(monkeypatch):
     assert extractor.reasoning_effort == "low"
 
 
-def test_defaults_to_gpt_4_1_without_reasoning(monkeypatch):
+def test_defaults_to_gpt_6_luna_at_low_reasoning(monkeypatch):
     monkeypatch.setenv("EXTRACTOR_PROVIDER", "azure_openai")
     monkeypatch.setenv("AZURE_OPENAI_ENDPOINT", "https://example.cognitiveservices.azure.com/")
     monkeypatch.setenv("AZURE_OPENAI_API_KEY", "test-key")
     monkeypatch.delenv("AZURE_OPENAI_DEPLOYMENT", raising=False)
+    monkeypatch.delenv("AZURE_OPENAI_REASONING_EFFORT", raising=False)
+
+    extractor = build_extractor()
+
+    assert extractor.name == "azure-openai:gpt-6-luna"
+    assert extractor.reasoning_effort == "low"
+
+
+def test_other_deployments_get_no_default_reasoning(monkeypatch):
+    monkeypatch.setenv("EXTRACTOR_PROVIDER", "azure_openai")
+    monkeypatch.setenv("AZURE_OPENAI_ENDPOINT", "https://example.cognitiveservices.azure.com/")
+    monkeypatch.setenv("AZURE_OPENAI_API_KEY", "test-key")
+    monkeypatch.setenv("AZURE_OPENAI_DEPLOYMENT", "gpt-4.1")
     monkeypatch.delenv("AZURE_OPENAI_REASONING_EFFORT", raising=False)
 
     extractor = build_extractor()

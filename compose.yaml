@@ -52,8 +52,8 @@ services:
       EXTRACTOR_PROVIDER: ${EXTRACTOR_PROVIDER:-mock}
       AZURE_OPENAI_ENDPOINT: ${AZURE_OPENAI_ENDPOINT:-}
       AZURE_OPENAI_API_KEY: ${AZURE_OPENAI_API_KEY:-}
-      AZURE_OPENAI_DEPLOYMENT: ${AZURE_OPENAI_DEPLOYMENT:-gpt-4.1}
-      # Only for reasoning models (e.g. gpt-6-luna: low); gpt-4.1 rejects it.
+      AZURE_OPENAI_DEPLOYMENT: ${AZURE_OPENAI_DEPLOYMENT:-gpt-6-luna}
+      # Only for reasoning models; empty = low for gpt-6-luna, not sent otherwise (gpt-4.1 rejects it).
       AZURE_OPENAI_REASONING_EFFORT: ${AZURE_OPENAI_REASONING_EFFORT:-}
 
 volumes:

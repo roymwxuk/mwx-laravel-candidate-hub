@@ -9,7 +9,7 @@
 | `EXTRACTOR_PROVIDER` | 内容 |
 | --- | --- |
 | `mock`（デフォルト） | ルールベース抽出。APIキー不要（デモ・テスト用、LLMの比較用ベースライン） |
-| `azure_openai` | Azure OpenAIのStructured Outputs。デフォルトのモデルは gpt-4.1 |
+| `azure_openai` | Azure OpenAIのStructured Outputs。デフォルトのモデルは gpt-6-luna（推論 low） |
 | `claude` | Microsoft Foundry上のClaude。デフォルトは claude-haiku-5-5。任意の比較用 |
 
 ### Azure OpenAI
@@ -18,12 +18,12 @@
 EXTRACTOR_PROVIDER=azure_openai \
 AZURE_OPENAI_ENDPOINT=https://<resource>.cognitiveservices.azure.com/ \
 AZURE_OPENAI_API_KEY=... \
-AZURE_OPENAI_DEPLOYMENT=gpt-4.1 \
+AZURE_OPENAI_DEPLOYMENT=gpt-6-luna \
 uvicorn app.main:app --port 8001
 ```
 
 - エンドポイントはFoundryの**プロジェクト**ではなく**リソース**のURLを指定してください（プロジェクト経由ではgpt-6-lunaが500を返す既知の問題があります）。
-- gpt-6-luna などの推論モデルに戻す場合は `AZURE_OPENAI_DEPLOYMENT=gpt-6-luna AZURE_OPENAI_REASONING_EFFORT=low` を指定します（gpt-4.1 は `reasoning.effort` を受け付けないため、未指定なら送りません）。
+- gpt-6-luna では `AZURE_OPENAI_REASONING_EFFORT` が未指定なら `low` を送ります。他のデプロイ（例: gpt-4.1）では未指定なら送りません（gpt-4.1 は `reasoning.effort` を受け付けません）。
 
 ### Claude（Foundry上のデプロイ）
 
