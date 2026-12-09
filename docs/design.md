@@ -69,4 +69,4 @@ erDiagram
    - `layout=True` は値の中の空白まで広げてしまう（架空 太郎 → 架空    太郎）ため使っていません。
    - NFKC正規化で、一部のフォントが出力する似た別の文字（⽣年⽉⽇ → 生年月日、全角数字など）を揃えます。
 10. **抽出モデルはベンチマークで選ぶ**
-   架空の履歴書2件と手で作った正解データ（`extractor/eval/cases`）で、項目ごとの正解率と処理時間を比べています（`extractor/scripts/eval_extractors.py`）。結果、gpt-6-luna と同じ正解率で処理時間が約1/3の **gpt-4.1** をデフォルトにしました。Claude Haiku 5.5 も比較しましたが、表形式の職務経歴書で退社年月を1件取りこぼしました。詳細は [ADR 0001](adr/0001-extractor-model-gpt-4.1.md)（[結果のグラフ](adr/0001-extractor-model-gpt-4.1.md#結果のまとめ)）。サンプルが2件のみのため、数字は参考値です。
+   架空の履歴書2件と手で作った正解データ（`extractor/eval/cases`）で、項目ごとの正解率と処理時間を比べています（`extractor/scripts/eval_extractors.py`）。一度は gpt-6-luna と同じ正解率で処理時間が約1/3の gpt-4.1 をデフォルトにしましたが、現在は **gpt-6-luna**（推論 low）に戻しています。Claude Haiku 5.5 も比較しましたが、表形式の職務経歴書で退社年月を1件取りこぼしました。詳細は [ADR 0001](adr/0001-extractor-model-gpt-4.1.md)（[結果のグラフ](adr/0001-extractor-model-gpt-4.1.md#結果のまとめ)）。サンプルが2件のみのため、数字は参考値です。

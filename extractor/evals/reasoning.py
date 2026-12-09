@@ -270,7 +270,7 @@ def main() -> None:
     endpoint, api_key = os.getenv("AZURE_OPENAI_ENDPOINT"), os.getenv("AZURE_OPENAI_API_KEY")
     if not endpoint or not api_key:
         parser.error("set AZURE_OPENAI_ENDPOINT and AZURE_OPENAI_API_KEY")
-    # Needs a reasoning model: the extractor's default (gpt-4.1) rejects reasoning.effort.
+    # Needs a reasoning model (gpt-4.1 rejects reasoning.effort).
     deployment = os.getenv("AZURE_OPENAI_DEPLOYMENT", REASONING_DEPLOYMENT)
     efforts = [e.strip() for e in args.efforts.split(",") if e.strip()]
     cases = load_cases(args.cases)

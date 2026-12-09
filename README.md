@@ -51,14 +51,14 @@ flowchart LR
 ```
 
 - **Laravel**：ドメインの中心。候補者・選考ステージ・権限・監査ログ・人による確認フローを担当。
-- **Extractor（`./extractor`）**：PDF → 構造化JSONだけを行うステートレスなマイクロサービス。ファイルや結果は保存しない。抽出エンジン（ルールベース／Azure OpenAI gpt-4.1／Claude）は `EXTRACTOR_PROVIDER` で切り替え。
+- **Extractor（`./extractor`）**：PDF → 構造化JSONだけを行うステートレスなマイクロサービス。ファイルや結果は保存しない。抽出エンジン（ルールベース／Azure OpenAI gpt-6-luna／Claude）は `EXTRACTOR_PROVIDER` で切り替え。
 - Laravel側は `ResumeExtractor` インターフェースにのみ依存しているため、抽出エンジンの差し替えはドメインコードに影響しません。
 
 ## ドキュメント
 
 - [設計](docs/design.md)：データモデルと設計上の判断（検証の3層、リトライ方針、個人情報、非同期処理など）
 - [開発・運用](docs/development.md)：抽出エンジンの設定、ベンチマーク、テスト、コンテナイメージ（ECR）
-- [ADR 0001](docs/adr/0001-extractor-model-gpt-4.1.md)：抽出モデルを gpt-4.1 にした理由（[ベンチマーク結果のグラフ](docs/adr/0001-extractor-model-gpt-4.1.md#結果のまとめ)）
+- [ADR 0001](docs/adr/0001-extractor-model-gpt-4.1.md)：抽出モデルのベンチマーク（gpt-6-luna ／ gpt-4.1 ／ Claude Haiku の比較。現在のデフォルトは gpt-6-luna）（[ベンチマーク結果のグラフ](docs/adr/0001-extractor-model-gpt-4.1.md#結果のまとめ)）
 
 ## セットアップ
 

@@ -9,7 +9,7 @@ The extractor (`extractor/`) picks its engine from `EXTRACTOR_PROVIDER`. Laravel
 | `EXTRACTOR_PROVIDER` | Description |
 | --- | --- |
 | `mock` (default) | Rule-based extraction. No API key (for demos and tests, and as a baseline to compare LLMs against) |
-| `azure_openai` | Azure OpenAI Structured Outputs. Default model gpt-4.1 |
+| `azure_openai` | Azure OpenAI Structured Outputs. Default model gpt-6-luna (low reasoning) |
 | `claude` | Claude on Microsoft Foundry. Default claude-haiku-5-5. Optional, for comparison |
 
 ### Azure OpenAI
@@ -18,12 +18,12 @@ The extractor (`extractor/`) picks its engine from `EXTRACTOR_PROVIDER`. Laravel
 EXTRACTOR_PROVIDER=azure_openai \
 AZURE_OPENAI_ENDPOINT=https://<resource>.cognitiveservices.azure.com/ \
 AZURE_OPENAI_API_KEY=... \
-AZURE_OPENAI_DEPLOYMENT=gpt-4.1 \
+AZURE_OPENAI_DEPLOYMENT=gpt-6-luna \
 uvicorn app.main:app --port 8001
 ```
 
 - Use the Foundry **resource** URL as the endpoint, not the **project** URL (there is a known issue where gpt-6-luna returns 500 through the project endpoint).
-- To go back to a reasoning model such as gpt-6-luna, set `AZURE_OPENAI_DEPLOYMENT=gpt-6-luna AZURE_OPENAI_REASONING_EFFORT=low` (gpt-4.1 rejects `reasoning.effort`, so it is only sent when set).
+- With gpt-6-luna, `low` is sent when `AZURE_OPENAI_REASONING_EFFORT` is unset. Other deployments (e.g. gpt-4.1) get no reasoning effort unless it is set (gpt-4.1 rejects `reasoning.effort`).
 
 ### Claude (a deployment on Foundry)
 

@@ -1,4 +1,4 @@
-"""LLM extractor using an Azure OpenAI / Foundry deployment (default gpt-4.1).
+"""LLM extractor using an Azure OpenAI / Foundry deployment (default gpt-6-luna).
 
 Uses the Responses API with a strict JSON-schema output format, so the reply is
 JSON shaped like our contract. Pydantic validates it again and the Laravel side
@@ -21,12 +21,13 @@ from pydantic import ValidationError
 from app.extractors.common import SYSTEM_PROMPT, ExtractionError, truncate
 from app.schemas import ExtractionResponse, ResumeFields
 
-# Chosen by benchmark: docs/adr/0001-extractor-model-gpt-4.1.md
-DEFAULT_DEPLOYMENT = "gpt-4.1"
+DEFAULT_DEPLOYMENT = "gpt-6-luna"
 MAX_OUTPUT_TOKENS = 4096
-# Only reasoning models take `reasoning.effort`; gpt-4.1 rejects it with a 400. For a
-# reasoning deployment set AZURE_OPENAI_REASONING_EFFORT (gpt-6-luna: low; its own default,
-# medium, is slower). Compare settings with evals/reasoning.py.
+# Only reasoning models take `reasoning.effort`; gpt-4.1 rejects it with a 400. The default
+# deployment runs at low (its own default, medium, is slower), unless
+# AZURE_OPENAI_REASONING_EFFORT says otherwise. For any other deployment it is only sent when
+# set. Compare settings with evals/reasoning.py.
+DEFAULT_REASONING_EFFORT = "low"
 REASONING_EFFORTS = {"none", "minimal", "low", "medium", "high"}
 
 
@@ -89,11 +90,11 @@ class AzureOpenAIExtractor:
                 "EXTRACTOR_PROVIDER=azure_openai requires AZURE_OPENAI_ENDPOINT and AZURE_OPENAI_API_KEY"
             )
         client = OpenAI(api_key=api_key, base_url=normalize_base_url(endpoint))
-        return cls(
-            client,
-            os.getenv("AZURE_OPENAI_DEPLOYMENT", DEFAULT_DEPLOYMENT),
-            os.getenv("AZURE_OPENAI_REASONING_EFFORT") or None,
+        deployment = os.getenv("AZURE_OPENAI_DEPLOYMENT") or DEFAULT_DEPLOYMENT
+        effort = os.getenv("AZURE_OPENAI_REASONING_EFFORT") or (
+            DEFAULT_REASONING_EFFORT if deployment == DEFAULT_DEPLOYMENT else None
         )
+        return cls(client, deployment, effort)
 
     def extract(self, text: str) -> ExtractionResponse:
         text, warnings = truncate(text)
